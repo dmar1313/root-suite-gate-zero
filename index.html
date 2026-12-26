@@ -16,7 +16,7 @@ if(sealed)showSealed();
 else if(shared){label.textContent='Shared to the suit — save this?';out.textContent=shared;actions.hidden=false}
 document.getElementById('approve').onclick=()=>{
  const d=new Date(),p=n=>String(n).padStart(2,'0');
- const name=`root-suite-note-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.txt`;
+ const name=`root-suite-note-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.txt`;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([shared],{type:'text/plain'}));a.download=name;a.click();
  label.textContent='Saved.';out.textContent=name+' is in your Downloads. Open it from Files to check.';actions.hidden=true;
  history.replaceState(null,'',location.pathname);
