@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Root-Suite Gate Zero</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111">
+<style>body{font-family:system-ui,sans-serif;background:#111;color:#f5f0e6;margin:0;padding:24px}h1{font-size:28px}.card{background:#1d1d1d;border:1px solid #333;border-radius:16px;padding:18px;margin:16px 0}pre{white-space:pre-wrap;word-break:break-word;font-size:18px}button{background:#e8c872;border:0;border-radius:999px;padding:14px 22px;font-size:17px;font-weight:700}</style></head>
+<body><h1>Root-Suite</h1><p>Gate Zero test. This page only proves your phone can share text to the suit.</p>
+<div class="card"><strong>Shared to the suit:</strong><pre id="out">Nothing yet. Share a note from another app and pick Root-Suite.</pre></div>
+<button id="install" hidden>Install Root-Suite</button>
+<script>
+const q=new URLSearchParams(location.search);
+const parts=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean);
+if(parts.length)document.getElementById('out').textContent=parts.join('\n');
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('install').hidden=false});
+document.getElementById('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
