@@ -1,13 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Root-Suite Gate Zero</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111">
-<style>body{font-family:system-ui,sans-serif;background:#111;color:#f5f0e6;margin:0;padding:24px}h1{font-size:28px}.card{background:#1d1d1d;border:1px solid #333;border-radius:16px;padding:18px;margin:16px 0}pre{white-space:pre-wrap;word-break:break-word;font-size:18px}button{background:#e8c872;border:0;border-radius:999px;padding:14px 22px;font-size:17px;font-weight:700}</style></head>
-<body><h1>Root-Suite</h1><p>Gate Zero test. This page only proves your phone can share text to the suit.</p>
-<div class="card"><strong>Shared to the suit:</strong><pre id="out">Nothing yet. Share a note from another app and pick Root-Suite.</pre></div>
-<button id="install" hidden>Install Root-Suite</button>
+<title>Root-Suite</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111">
+<style>body{font-family:system-ui,sans-serif;background:#111;color:#f5f0e6;margin:0;padding:24px}h1{font-size:28px;margin-bottom:4px}.aura{color:#e8c872;font-weight:700}.card{background:#1d1d1d;border:1px solid #333;border-radius:16px;padding:18px;margin:16px 0}pre{white-space:pre-wrap;word-break:break-word;font-size:18px}button{border:0;border-radius:999px;padding:14px 22px;font-size:17px;font-weight:700;margin:6px 6px 0 0}.yes{background:#e8c872;color:#111}.no{background:#333;color:#f5f0e6}.seal{background:#5a1f1f;color:#f5f0e6}</style></head>
+<body><h1>Root-Suite</h1><p>Aura: <span class="aura" id="aura">Poised</span></p>
+<div class="card" id="box"><strong id="label">Nothing shared yet.</strong><pre id="out">Share a note from another app and pick Root-Suite. The suit will show it here and ask before saving anything.</pre></div>
+<div id="actions" hidden><button class="yes" id="approve">Save to Downloads</button><button class="no" id="deny">Deny</button></div>
+<button class="seal" id="seal">Seal the suit</button>
+<button class="yes" id="install" hidden>Install Root-Suite</button>
 <script>
 const q=new URLSearchParams(location.search);
-const parts=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean);
-if(parts.length)document.getElementById('out').textContent=parts.join('\n');
+const shared=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean).join('\n');
+const sealed=localStorage.getItem('rs-sealed')==='1';
+const aura=document.getElementById('aura'),out=document.getElementById('out'),label=document.getElementById('label'),actions=document.getElementById('actions');
+function showSealed(){aura.textContent='Sealed';label.textContent='Suit is sealed.';out.textContent='Nothing will be received or saved while sealed. Tap Unseal to open it again.';actions.hidden=true;document.getElementById('seal').textContent='Unseal the suit'}
+if(sealed)showSealed();
+else if(shared){label.textContent='Shared to the suit — save this?';out.textContent=shared;actions.hidden=false}
+document.getElementById('approve').onclick=()=>{
+ const d=new Date(),p=n=>String(n).padStart(2,'0');
+ const name=`root-suite-note-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.txt`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([shared],{type:'text/plain'}));a.download=name;a.click();
+ label.textContent='Saved.';out.textContent=name+' is in your Downloads. Open it from Files to check.';actions.hidden=true;
+ history.replaceState(null,'',location.pathname);
+};
+document.getElementById('deny').onclick=()=>{label.textContent='Denied.';out.textContent='Nothing was saved.';actions.hidden=true;history.replaceState(null,'',location.pathname)};
+document.getElementById('seal').onclick=()=>{
+ if(localStorage.getItem('rs-sealed')==='1'){localStorage.removeItem('rs-sealed');location.reload()}
+ else{localStorage.setItem('rs-sealed','1');showSealed()}
+};
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('install').hidden=false});
 document.getElementById('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
